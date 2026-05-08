@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>South China Tiger — Phylogenetic Trees</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600;700&display=swap">
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600;700&display=swap');
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
@@ -75,11 +76,13 @@
     padding: 44px 52px 48px;
     max-width: 100%;
     overflow-x: auto;
+    text-align: center;
   }
 
   .tree-panel {
     display: none;
     animation: fadeIn 0.3s ease;
+    margin: auto;
   }
 
   .tree-panel.active {
@@ -111,7 +114,6 @@
     width: 100%;
     height: auto;
     max-width: 1050px;
-    margin: 0 auto;
   }
 
   /* ── SVG styles ── */
@@ -139,9 +141,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 16px;
-    max-width: 1050px;
-    margin-left: auto;
-    margin-right: auto;
   }
 
   .legend-item {
@@ -176,7 +175,7 @@
 <!-- ════════════════ HEADER + TABS ════════════════ -->
 <div class="page-header">
   <h1>Phylogenetic Trees — <em>Panthera tigris amoyensis</em></h1>
-  <p class="tagline">South China Tiger &nbsp;·&nbsp; Temperate Upland Forest Biome &nbsp;·&nbsp; AP Biology Evolution Assessment</p>
+  <p class="tagline">Shuhan Li &nbsp;·&nbsp; South China Tiger &nbsp;·&nbsp; Temperate Upland Forest Biome</p>
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('broad')">Tree 1 — Family Felidae</button>
     <button class="tab-btn" onclick="switchTab('subspecies')">Tree 2 — Tiger Subspecies</button>
@@ -413,7 +412,7 @@
 </div>
 
 <div class="page-footer">
-  South China Tiger (<em>Panthera tigris amoyensis</em>) · AP Biology Evolution Assessment
+  South China Tiger (<em>Panthera tigris amoyensis</em>) · Shuhan Li
 </div>
 
 <script>
