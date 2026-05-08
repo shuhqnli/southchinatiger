@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>South China Tiger — Phylogenetic Trees</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #f5f3ef;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── Header ── */
+  .page-header {
+    background: #1a1a1a;
+    padding: 36px 48px 0;
+    color: #fff;
+  }
+
+  .page-header h1 {
+    font-family: 'EB Garamond', serif;
+    font-size: 30px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+
+  .page-header .tagline {
+    font-size: 13.5px;
+    color: #aaa;
+    margin-bottom: 28px;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    gap: 0;
+  }
+
+  .tab-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    padding: 12px 28px;
+    border: none;
+    cursor: pointer;
+    background: #2a2a2a;
+    color: #888;
+    border-radius: 8px 8px 0 0;
+    transition: all 0.2s ease;
+    position: relative;
+    bottom: -1px;
+  }
+
+  .tab-btn:hover {
+    color: #ccc;
+    background: #333;
+  }
+
+  .tab-btn.active {
+    background: #fff;
+    color: #1a1a1a;
+  }
+
+  /* ── Content area ── */
+  .content-area {
+    background: #fff;
+    min-height: 500px;
+    padding: 44px 52px 48px;
+    max-width: 100%;
+    overflow-x: auto;
+    text-align: center;
+  }
+
+  .tree-panel {
+    display: none;
+    animation: fadeIn 0.3s ease;
+    margin: auto;
+  }
+
+  .tree-panel.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tree-title {
+    font-family: 'EB Garamond', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 3px;
+  }
+
+  .tree-subtitle {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 1050px;
+  }
+
+  /* ── SVG styles ── */
+  .branch-line { stroke: #444; stroke-width: 2; fill: none; }
+  .branch-highlight { stroke: #e8a735; stroke-width: 3; fill: none; }
+  .branch-extinct { stroke: #aaa; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+  .node-label { font-family: 'DM Sans', sans-serif; font-size: 13px; fill: #1a1a1a; }
+  .node-label-italic { font-family: 'EB Garamond', serif; font-size: 14.5px; fill: #1a1a1a; font-style: italic; }
+  .node-label-small { font-family: 'DM Sans', sans-serif; font-size: 11px; fill: #888; }
+  .time-label { font-family: 'DM Sans', sans-serif; font-size: 11px; fill: #999; }
+  .time-line { stroke: #e8e4de; stroke-width: 1; stroke-dasharray: 3 3; }
+  .highlight-box { fill: #fff3e0; stroke: #e8a735; stroke-width: 1.5; rx: 4; }
+  .group-box { fill: none; stroke: #ddd; stroke-width: 1; stroke-dasharray: 4 3; rx: 6; }
+  .group-label { font-family: 'DM Sans', sans-serif; font-size: 10.5px; fill: #aaa; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
+  .extinct-badge { font-family: 'DM Sans', sans-serif; font-size: 10px; fill: #c0392b; font-weight: 700; }
+
+  /* ── Legend + citation ── */
+  .legend {
+    font-size: 11.5px;
+    color: #666;
+    margin-top: 28px;
+    line-height: 1.8;
+    border-top: 1px solid #e8e4de;
+    padding-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .leg-solid { width: 24px; height: 2px; background: #444; }
+  .leg-dashed { width: 24px; height: 0; border-top: 2px dashed #aaa; }
+  .leg-gold { width: 24px; height: 3px; background: #e8a735; border-radius: 1px; }
+
+  .citation {
+    font-size: 11px;
+    color: #aaa;
+    margin-top: 10px;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  /* ── Footer ── */
+  .page-footer {
+    text-align: center;
+    padding: 28px;
+    font-size: 11px;
+    color: #bbb;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════ HEADER + TABS ════════════════ -->
+<div class="page-header">
+  <h1>Phylogenetic Trees — <em>Panthera tigris amoyensis</em></h1>
+  <p class="tagline">Shuhan Li &nbsp;·&nbsp; South China Tiger &nbsp;·&nbsp; Temperate Upland Forest Biome</p>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('broad')">Tree 1 — Family Felidae</button>
+    <button class="tab-btn" onclick="switchTab('subspecies')">Tree 2 — Tiger Subspecies</button>
+  </div>
+</div>
+
+<div class="content-area">
+
+  <!-- ════════════════ TREE 1: BROAD FELIDAE ════════════════ -->
+  <div id="panel-broad" class="tree-panel active">
+    <h2 class="tree-title">Phylogeny of Family Felidae</h2>
+    <p class="tree-subtitle">Broad cladogram showing the evolutionary origin of genus <em>Panthera</em> and the position of <em>Panthera tigris</em></p>
+
+    <svg viewBox="0 0 1120 520" xmlns="http://www.w3.org/2000/svg">
+      <!-- Time axis -->
+      <line x1="80" y1="480" x2="80" y2="40" class="time-line"/>
+      <line x1="250" y1="480" x2="250" y2="40" class="time-line"/>
+      <line x1="440" y1="480" x2="440" y2="40" class="time-line"/>
+      <line x1="600" y1="480" x2="600" y2="40" class="time-line"/>
+      <line x1="760" y1="480" x2="760" y2="40" class="time-line"/>
+      <line x1="900" y1="480" x2="900" y2="40" class="time-line"/>
+
+      <text x="80" y="500" class="time-label" text-anchor="middle">~25 MYA</text>
+      <text x="250" y="500" class="time-label" text-anchor="middle">~15 MYA</text>
+      <text x="440" y="500" class="time-label" text-anchor="middle">~10.8 MYA</text>
+      <text x="600" y="500" class="time-label" text-anchor="middle">~6 MYA</text>
+      <text x="760" y="500" class="time-label" text-anchor="middle">~3.6 MYA</text>
+      <text x="900" y="500" class="time-label" text-anchor="middle">Present</text>
+
+      <!-- Ancestor node -->
+      <circle cx="80" cy="260" r="5" fill="#444"/>
+      <text x="80" y="290" class="node-label-italic" text-anchor="middle">Pseudaelurus</text>
+      <text x="80" y="306" class="node-label-small" text-anchor="middle">(common ancestor)</text>
+
+      <!-- Trunk to first split -->
+      <line x1="80" y1="260" x2="200" y2="260" class="branch-line"/>
+
+      <!-- Machairodontinae (extinct) -->
+      <line x1="200" y1="260" x2="200" y2="80" class="branch-extinct"/>
+      <line x1="200" y1="80" x2="780" y2="80" class="branch-extinct"/>
+      <text x="790" y="76" class="node-label">Machairodontinae</text>
+      <text x="790" y="92" class="node-label-small">(saber-toothed cats)</text>
+      <text x="920" y="76" class="extinct-badge">† EXTINCT ~10,000 ya</text>
+
+      <!-- Continue trunk -->
+      <line x1="200" y1="260" x2="440" y2="260" class="branch-line"/>
+
+      <!-- Split: Felinae up -->
+      <line x1="440" y1="260" x2="440" y2="155" class="branch-line"/>
+      <line x1="440" y1="155" x2="900" y2="155" class="branch-line"/>
+      <text x="910" y="151" class="node-label">Subfamily Felinae</text>
+      <text x="910" y="167" class="node-label-small">(34 species, 12 genera)</text>
+
+      <!-- Pantherinae continues -->
+      <line x1="440" y1="260" x2="600" y2="260" class="branch-line"/>
+
+      <!-- Neofelis splits -->
+      <line x1="600" y1="260" x2="600" y2="210" class="branch-line"/>
+      <line x1="600" y1="210" x2="900" y2="210" class="branch-line"/>
+      <text x="910" y="207" class="node-label-italic">Neofelis</text>
+      <text x="910" y="222" class="node-label-small">(clouded leopards, 2 spp.)</text>
+
+      <!-- Genus Panthera -->
+      <line x1="600" y1="260" x2="760" y2="260" class="branch-line"/>
+
+      <!-- Panthera radiation -->
+      <line x1="760" y1="260" x2="760" y2="270" class="branch-line"/>
+      <line x1="760" y1="270" x2="760" y2="435" class="branch-line"/>
+
+      <!-- P. uncia -->
+      <line x1="760" y1="270" x2="900" y2="270" class="branch-line"/>
+      <text x="910" y="274" class="node-label-italic">P. uncia</text>
+      <text x="910" y="287" class="node-label-small">(snow leopard)</text>
+
+      <!-- P. pardus -->
+      <line x1="760" y1="310" x2="900" y2="310" class="branch-line"/>
+      <text x="910" y="314" class="node-label-italic">P. pardus</text>
+      <text x="910" y="327" class="node-label-small">(leopard)</text>
+
+      <!-- P. leo -->
+      <line x1="760" y1="350" x2="900" y2="350" class="branch-line"/>
+      <text x="910" y="354" class="node-label-italic">P. leo</text>
+      <text x="910" y="367" class="node-label-small">(lion)</text>
+
+      <!-- P. onca -->
+      <line x1="760" y1="390" x2="900" y2="390" class="branch-line"/>
+      <text x="910" y="394" class="node-label-italic">P. onca</text>
+      <text x="910" y="407" class="node-label-small">(jaguar)</text>
+
+      <!-- P. tigris (highlighted) -->
+      <rect x="888" y="418" width="160" height="40" class="highlight-box"/>
+      <line x1="760" y1="435" x2="900" y2="435" class="branch-line" style="stroke:#e8a735; stroke-width:2.5"/>
+      <text x="910" y="434" class="node-label-italic" style="font-weight:600; fill:#b47a00;">P. tigris ★</text>
+      <text x="910" y="449" class="node-label-small" style="fill:#b47a00;">(tiger — our organism)</text>
+
+      <!-- Genus label -->
+      <text x="770" y="468" class="node-label" style="font-weight:600;">Genus <tspan font-style="italic">Panthera</tspan></text>
+      <text x="510" y="248" class="node-label-small">Subfamily Pantherinae</text>
+    </svg>
+
+    <div class="legend">
+      <div class="legend-item"><span class="leg-solid"></span> Extant lineage</div>
+      <div class="legend-item"><span class="leg-dashed"></span> Extinct lineage</div>
+      <div class="legend-item"><span style="color:#c0392b; font-weight:700; font-size:13px;">†</span> Extinct</div>
+      <div class="legend-item"><span style="color:#e8a735; font-weight:700;">★</span> Study organism</div>
+    </div>
+    <p class="citation">Adapted from Davis, B.W., Li, G., & Murphy, W.J. (2010). <em>Mol. Phylogenet. Evol.</em>, 56(1), 64–76; Li, G. et al. (2016). <em>Genome Res.</em>, 26(1), 1–11. Divergence dates approximate.</p>
+  </div>
+
+  <!-- ════════════════ TREE 2: TIGER SUBSPECIES ════════════════ -->
+  <div id="panel-subspecies" class="tree-panel">
+    <h2 class="tree-title">Phylogeny of <em>Panthera tigris</em> Subspecies</h2>
+    <p class="tree-subtitle">Cladogram showing relationships among the nine recognized tiger subspecies, with <em>P. t. amoyensis</em> as the most basal lineage</p>
+
+    <svg viewBox="0 0 1120 600" xmlns="http://www.w3.org/2000/svg">
+      <!-- Time reference -->
+      <text x="50" y="560" class="time-label">~108,000–72,000 ya</text>
+      <text x="860" y="560" class="time-label">Present</text>
+      <line x1="50" y1="545" x2="920" y2="545" style="stroke:#ddd; stroke-width:1;"/>
+      <text x="485" y="558" class="time-label" text-anchor="middle">→ Time →</text>
+
+      <!-- Root node -->
+      <circle cx="80" cy="300" r="5" fill="#444"/>
+      <text x="42" y="330" class="node-label-small">MRCA of</text>
+      <text x="42" y="344" class="node-label-small">all P. tigris</text>
+
+      <!-- Main trunk -->
+      <line x1="80" y1="300" x2="180" y2="300" class="branch-line"/>
+
+      <!-- P. t. amoyensis (most basal) -->
+      <line x1="180" y1="300" x2="180" y2="60" class="branch-highlight"/>
+      <line x1="180" y1="60" x2="740" y2="60" class="branch-highlight"/>
+      <rect x="748" y="40" width="185" height="42" class="highlight-box"/>
+      <text x="758" y="57" class="node-label-italic" style="font-weight:600; fill:#b47a00;">P. t. amoyensis ★</text>
+      <text x="758" y="72" class="node-label-small" style="fill:#b47a00;">South China tiger</text>
+
+      <!-- Basal annotation -->
+      <line x1="185" y1="75" x2="185" y2="92" style="stroke:#e8a735; stroke-width:1.5;"/>
+      <text x="195" y="88" class="node-label-small" style="fill:#b47a00;">Most basal divergence —</text>
+      <text x="195" y="101" class="node-label-small" style="fill:#b47a00;">retains ancestral morphology</text>
+
+      <!-- Continue trunk -->
+      <line x1="180" y1="300" x2="300" y2="300" class="branch-line"/>
+
+      <!-- Split: mainland up, Sunda down -->
+      <line x1="300" y1="300" x2="300" y2="170" class="branch-line"/>
+      <line x1="300" y1="300" x2="300" y2="445" class="branch-line"/>
+
+      <!-- ── MAINLAND CLADE ── -->
+      <line x1="300" y1="170" x2="400" y2="170" class="branch-line"/>
+      <rect x="388" y="100" width="550" height="205" class="group-box"/>
+      <text x="663" y="117" class="group-label" text-anchor="middle">Mainland Subspecies</text>
+
+      <!-- Split mainland -->
+      <line x1="400" y1="170" x2="400" y2="135" class="branch-line"/>
+      <line x1="400" y1="170" x2="400" y2="285" class="branch-line"/>
+
+      <!-- P. t. tigris (Bengal) -->
+      <line x1="400" y1="135" x2="750" y2="135" class="branch-line"/>
+      <text x="758" y="132" class="node-label-italic">P. t. tigris</text>
+      <text x="758" y="147" class="node-label-small">Bengal tiger</text>
+
+      <!-- Second mainland split -->
+      <line x1="400" y1="195" x2="480" y2="195" class="branch-line"/>
+
+      <!-- P. t. corbetti -->
+      <line x1="480" y1="195" x2="480" y2="180" class="branch-line"/>
+      <line x1="480" y1="180" x2="750" y2="180" class="branch-line"/>
+      <text x="758" y="177" class="node-label-italic">P. t. corbetti</text>
+      <text x="758" y="192" class="node-label-small">Indochinese tiger</text>
+
+      <!-- P. t. jacksoni -->
+      <line x1="480" y1="195" x2="480" y2="225" class="branch-line"/>
+      <line x1="480" y1="225" x2="750" y2="225" class="branch-line"/>
+      <text x="758" y="222" class="node-label-italic">P. t. jacksoni</text>
+      <text x="758" y="237" class="node-label-small">Malayan tiger</text>
+
+      <!-- Amur + Caspian -->
+      <line x1="400" y1="268" x2="520" y2="268" class="branch-line"/>
+
+      <!-- P. t. altaica -->
+      <line x1="520" y1="268" x2="520" y2="255" class="branch-line"/>
+      <line x1="520" y1="255" x2="750" y2="255" class="branch-line"/>
+      <text x="758" y="252" class="node-label-italic">P. t. altaica</text>
+      <text x="758" y="267" class="node-label-small">Amur / Siberian tiger</text>
+
+      <!-- P. t. virgata (extinct) -->
+      <line x1="520" y1="268" x2="520" y2="285" class="branch-extinct"/>
+      <line x1="520" y1="285" x2="680" y2="285" class="branch-extinct"/>
+      <text x="688" y="282" class="node-label-italic" style="fill:#999;">P. t. virgata</text>
+      <text x="688" y="296" class="node-label-small">Caspian tiger</text>
+      <text x="800" y="282" class="extinct-badge">† EXTINCT</text>
+
+      <!-- ── SUNDA ISLAND CLADE ── -->
+      <line x1="300" y1="445" x2="380" y2="445" class="branch-line"/>
+      <rect x="368" y="365" width="570" height="160" class="group-box"/>
+      <text x="653" y="382" class="group-label" text-anchor="middle">Sunda Island Subspecies</text>
+
+      <!-- P. t. sumatrae -->
+      <line x1="380" y1="445" x2="380" y2="400" class="branch-line"/>
+      <line x1="380" y1="400" x2="750" y2="400" class="branch-line"/>
+      <text x="758" y="397" class="node-label-italic">P. t. sumatrae</text>
+      <text x="758" y="412" class="node-label-small">Sumatran tiger</text>
+
+      <!-- Javan + Bali -->
+      <line x1="380" y1="445" x2="380" y2="475" class="branch-extinct"/>
+      <line x1="380" y1="475" x2="480" y2="475" class="branch-extinct"/>
+
+      <!-- P. t. sondaica -->
+      <line x1="480" y1="475" x2="480" y2="450" class="branch-extinct"/>
+      <line x1="480" y1="450" x2="680" y2="450" class="branch-extinct"/>
+      <text x="688" y="447" class="node-label-italic" style="fill:#999;">P. t. sondaica</text>
+      <text x="688" y="461" class="node-label-small">Javan tiger</text>
+      <text x="800" y="447" class="extinct-badge">† EXTINCT</text>
+
+      <!-- P. t. balica -->
+      <line x1="480" y1="475" x2="480" y2="500" class="branch-extinct"/>
+      <line x1="480" y1="500" x2="680" y2="500" class="branch-extinct"/>
+      <text x="688" y="497" class="node-label-italic" style="fill:#999;">P. t. balica</text>
+      <text x="688" y="511" class="node-label-small">Bali tiger</text>
+      <text x="778" y="497" class="extinct-badge">† EXTINCT</text>
+    </svg>
+
+    <div class="legend">
+      <div class="legend-item"><span class="leg-solid"></span> Extant lineage</div>
+      <div class="legend-item"><span class="leg-dashed"></span> Extinct lineage</div>
+      <div class="legend-item"><span class="leg-gold"></span> Study organism</div>
+      <div class="legend-item"><span style="color:#c0392b; font-weight:700; font-size:13px;">†</span> Extinct</div>
+      <div class="legend-item"><span style="color:#e8a735; font-weight:700;">★</span> <em>P. t. amoyensis</em></div>
+    </div>
+    <p class="citation">Adapted from Luo, S.J. et al. (2004). <em>PLoS Biology</em>, 2(12), e442; Davis, B.W. et al. (2010). <em>Mol. Phylogenet. Evol.</em>, 56(1), 64–76. MRCA date based on mtDNA molecular clock estimates. Branching order within mainland clade approximate due to rapid Pleistocene radiation and introgression.</p>
+  </div>
+
+</div>
+
+<div class="page-footer">
+  South China Tiger (<em>Panthera tigris amoyensis</em>) · Shuhan Li
+</div>
+
+<script>
+function switchTab(which) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tree-panel').forEach(p => p.classList.remove('active'));
+
+  if (which === 'broad') {
+    document.querySelectorAll('.tab-btn')[0].classList.add('active');
+    document.getElementById('panel-broad').classList.add('active');
+  } else {
+    document.querySelectorAll('.tab-btn')[1].classList.add('active');
+    document.getElementById('panel-subspecies').classList.add('active');
+  }
+}
+</script>
+</body>
+</html>
